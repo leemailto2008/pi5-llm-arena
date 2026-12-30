@@ -14,7 +14,7 @@ import json
 import requests
 import paramiko
 
-PI_HOST = "192.168.50.228"
+PI_HOST = os.environ.get("PI5_HOST") or "raspi678.local"
 PI_USER = "pi"
 PI_KEY_PATH = os.path.expanduser("~/.ssh/id_rsa_pi5")
 OLLAMA_API_URL = f"http://{PI_HOST}:11434"

@@ -1,7 +1,11 @@
 # f:\12_prj_raspi5\benchmark\tcp_benchmark.py
+import os
 import sys
 import socket
 import time
+
+PI_HOST = os.environ.get("PI5_HOST") or "raspi678.local"
+BIND_IP = os.environ.get("PI5_BIND_IP", "")      # 要從哪張網卡連出去 (這台電腦的位址)；沒設就由系統自己選
 
 def run_server(port=9999, size_mb=50):
     print(f"[*] Starting TCP Bench Server on port {port}, sending {size_mb} MB from RAM...", flush=True)
@@ -33,8 +37,8 @@ def run_server(port=9999, size_mb=50):
     speed = (sent / (1024 * 1024)) / elapsed if elapsed > 0 else 0
     print(f"[✓] Server sent {sent / (1024*1024):.2f} MB in {elapsed:.2f}s ({speed:.2f} MB/s)", flush=True)
 
-def run_client(server_ip="192.168.50.228", port=9999, bind_ip="192.168.50.3"):
-    print(f"[*] Connecting to {server_ip}:{port} (Source: {bind_ip})...", flush=True)
+def run_client(server_ip=PI_HOST, port=9999, bind_ip=BIND_IP):
+    print(f"[*] Connecting to {server_ip}:{port} (Source: {bind_ip or 'auto'})...", flush=True)
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     client.bind((bind_ip, 0))
     start_conn = time.time()
@@ -67,6 +71,6 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "server":
         run_server()
     elif len(sys.argv) > 1 and sys.argv[1] == "client":
-        bind = sys.argv[2] if len(sys.argv) > 2 else "192.168.50.3"
-        target = sys.argv[3] if len(sys.argv) > 3 else "192.168.50.228"
+        bind = sys.argv[2] if len(sys.argv) > 2 else BIND_IP
+        target = sys.argv[3] if len(sys.argv) > 3 else PI_HOST
         run_client(server_ip=target, bind_ip=bind)

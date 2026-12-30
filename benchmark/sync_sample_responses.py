@@ -12,7 +12,8 @@ if sys.stdout.encoding != 'utf-8':
     except Exception:
         pass
 
-PI_HOST = "http://192.168.50.228:11434"
+PI_ADDR = os.environ.get("PI5_HOST") or "raspi678.local"
+PI_HOST = f"http://{PI_ADDR}:11434"
 
 MODELS = [
     "deepseek-r1:1.5b",
@@ -89,8 +90,8 @@ def main():
         r"C:\Windows\System32\OpenSSH\scp.exe",
         "-o", "StrictHostKeyChecking=no",
         "-o", "UserKnownHostsFile=NUL",
-        "-i", r"C:\Users\Andrew\.ssh\id_rsa_pi5",
-        "pi@192.168.50.228:/home/pi/sample_responses.json",
+        "-i", os.environ.get("PI5_SSH_KEY") or os.path.expanduser("~/.ssh/id_rsa_pi5"),
+        f"pi@{PI_ADDR}:/home/pi/sample_responses.json",
         "scratch/pi_sample_responses.json"
     ]
     subprocess.run(scp_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

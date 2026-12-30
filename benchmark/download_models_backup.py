@@ -12,10 +12,11 @@ if sys.stdout.encoding != 'utf-8':
     except Exception:
         pass
 
-WIFI_BIND_IP = "192.168.50.3"
-PI_HOST = "192.168.50.228"
+WIFI_BIND_IP = os.environ.get("PI5_BIND_IP", "")      # 這台電腦 Wi-Fi 網卡的位址；沒設就由系統自己選
+WIFI_SSID = os.environ.get("PI5_WIFI_SSID", "")       # 斷線時要重連的 Wi-Fi；沒設就不自動重連
+PI_HOST = os.environ.get("PI5_HOST") or "raspi678.local"
 PI_USER = "pi"
-KEY_PATH = r"C:\Users\Andrew\.ssh\id_rsa_pi5"
+KEY_PATH = os.environ.get("PI5_SSH_KEY") or os.path.expanduser("~/.ssh/id_rsa_pi5")
 SSH_BIN = r"C:\Windows\System32\OpenSSH\ssh.exe"
 REMOTE_MODELS = "/home/pi/.ollama/models"
 LOCAL_MODELS = r"f:\12_prj_raspi5\raspi5_ollama_backup\models"
@@ -114,6 +115,8 @@ class WLAN_CONNECTION_PARAMETERS(ctypes.Structure):
     ]
 
 def reconnect_windows_wifi(force=False):
+    if not WIFI_SSID:
+        return False
     try:
         wlanapi = ctypes.windll.wlanapi
         handle = wintypes.HANDLE()
@@ -131,7 +134,7 @@ def reconnect_windows_wifi(force=False):
                 guid = ifList.InterfaceInfo[0].InterfaceGuid
                 conn_params = WLAN_CONNECTION_PARAMETERS()
                 conn_params.wlanConnectionMode = 0
-                conn_params.strProfile = "My_2G_Guest1"
+                conn_params.strProfile = WIFI_SSID
                 conn_params.dot11BssType = 1
                 wlanapi.WlanConnect(handle, ctypes.byref(guid), ctypes.byref(conn_params), None)
                 time.sleep(3)
@@ -150,7 +153,7 @@ def check_wifi_health(silent=False):
         s.connect((PI_HOST, 22))
         s.close()
         if not silent:
-            print(f"[✓] Wi-Fi link ACTIVE ({WIFI_BIND_IP} -> {PI_HOST}:22)", flush=True)
+            print(f"[✓] Wi-Fi link ACTIVE ({WIFI_BIND_IP or 'auto'} -> {PI_HOST}:22)", flush=True)
         return True
     except Exception:
         if not silent:
@@ -257,7 +260,8 @@ def transfer_resumable(name, r_size, l_file, label=""):
 def main():
     print("=" * 70, flush=True)
     print("  Raspberry Pi 5 Ollama Backup Transporter (PERSISTENT RESUMABLE MODE)")
-    print(f"  Source Interface : {WIFI_BIND_IP} (Windows Wi-Fi)")
+    print(f"  Source Interface : {WIFI_BIND_IP or 'auto'} (Windows Wi-Fi)")
+    print(f"  Wi-Fi Reconnect  : {WIFI_SSID or 'off (set PI5_WIFI_SSID to enable)'}")
     print(f"  Target Interface : {PI_HOST} (Raspberry Pi 5 Wi-Fi)")
     print(f"  Wired Subnet     : 172.16.x.x STRICTLY BYPASSED & FORBIDDEN")
     print(f"  Local Destination: {LOCAL_MODELS}")

@@ -7,13 +7,13 @@ If no client connects within TIMEOUT seconds, it automatically reverts to home W
 """
 
 import os
+import re
 import sys
 import time
 import subprocess
 import argparse
 
 WATCHDOG_FLAG_FILE = "/tmp/hotspot_keepalive.flag"
-STA_PROFILE = "My_5G_Guest1"
 AP_PROFILE = "Pi5-Hotspot"
 
 def has_connected_stations() -> bool:
@@ -49,9 +49,46 @@ def touch_keepalive():
     with open(WATCHDOG_FLAG_FILE, "w") as f:
         f.write(str(time.time()))
 
+_AP_TOKEN_RE = re.compile(r"(?<![a-z0-9])ap(?![a-z0-9])")
+
+
+def is_ap_profile_name(name: str) -> bool:
+    """熱點 (AP) 設定檔：名稱含 hotspot，或有獨立的 ap 字詞 (Pi5_AP、AP-5G)；Happy_Home、Laptop 這類家用 Wi-Fi 不算。"""
+    n = name.lower()
+    return "hotspot" in n or bool(_AP_TOKEN_RE.search(n))
+
+
+def parse_sta_profiles(nmcli_terse: str) -> list:
+    """解析 `nmcli -t -f NAME,TYPE connection show`，回傳 Wi-Fi 用戶端 (非熱點) 設定檔名稱。
+    -t 輸出會把名稱裡的 ":" 跳脫成 "\\:"、"\\" 跳脫成 "\\\\"。"""
+    profiles = []
+    for line in nmcli_terse.strip().splitlines():
+        parts = re.split(r"(?<!\\):", line)
+        if len(parts) < 2:
+            continue
+        name = parts[0].replace("\\:", ":").replace("\\\\", "\\")
+        if "wireless" in parts[1] and not is_ap_profile_name(name):
+            profiles.append(name)
+    return profiles
+
+
+def get_sta_profiles() -> list:
+    """Dynamically get all configured Wi-Fi client connections from nmcli."""
+    try:
+        res = subprocess.run(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"], capture_output=True, text=True, timeout=5)
+        return parse_sta_profiles(res.stdout)
+    except Exception as e:
+        print(f"[Watchdog] cannot list Wi-Fi profiles: {e}")
+        return []
+
 def revert_to_sta():
     """Safely revert Pi 5 back to home Wi-Fi station mode."""
-    candidates = ["netplan-wlan0-My_2G_Guest1", "My_5G_Guest1", STA_PROFILE]
+    candidates = get_sta_profiles()
+    for _ in range(2):      # nmcli 一時沒回應就再問：沒有名稱就回不了家用 Wi-Fi
+        if candidates:
+            break
+        time.sleep(2)
+        candidates = get_sta_profiles()
     seen = set()
     unique_candidates = [x for x in candidates if not (x in seen or seen.add(x))]
 

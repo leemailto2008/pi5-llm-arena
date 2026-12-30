@@ -5,6 +5,7 @@ Exposes REST endpoints for pushing code analysis tasks to Redis Queue.
 """
 
 import os
+import socket
 import sys
 import subprocess
 from typing import Dict, Any, Optional, List
@@ -18,6 +19,8 @@ import requests
 from redis import Redis
 from rq import Queue
 from rq.job import Job
+
+SYSTEM_HOSTNAME = socket.gethostname()
 
 # Ensure PipeWire / PulseAudio session is accessible for systemd service
 os.environ.setdefault("XDG_RUNTIME_DIR", "/run/user/1000")
@@ -276,6 +279,8 @@ class NetworkSwitchRequest(BaseModel):
 @app.get("/api/network/status", tags=["Network"])
 def get_network_status() -> Dict[str, Any]:
     """Get active Wi-Fi profile, IP address, and operational mode."""
+    from hotspot_controller import find_sta_profile
+
     mode = "unknown"
     active_conn = "none"
     current_ip = "0.0.0.0"
@@ -312,7 +317,7 @@ def get_network_status() -> Dict[str, Any]:
         "current_ip": current_ip,
         "hotspot_gateway_ip": "10.20.0.1",
         "hotspot_ssid": "raspi543_AI",
-        "sta_ssid": "My_5G_Guest1"
+        "sta_ssid": find_sta_profile()
     }
 
 
@@ -328,8 +333,8 @@ def switch_network_mode(req: NetworkSwitchRequest) -> Dict[str, Any]:
             detail="target_mode must be 'ap' (hotspot) or 'sta' (client WiFi)"
         )
 
-    profile_name = "Pi5-Hotspot (raspi543_AI)" if target == "ap" else "My_5G_Guest1"
-    new_ip = "10.20.0.1" if target == "ap" else "192.168.50.228"
+    profile_name = "Pi5-Hotspot (raspi543_AI)" if target == "ap" else hotspot_controller.find_sta_profile() or "家用 Wi-Fi"
+    new_ip = "10.20.0.1" if target == "ap" else f"{SYSTEM_HOSTNAME}.local"      # 位址由分享器給，換 Wi-Fi 就不一樣
 
     if target == "ap":
         hotspot_controller.switch_to_ap(timeout_sec=180)

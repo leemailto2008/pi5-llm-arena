@@ -341,9 +341,10 @@ def run_model_benchmark(host: str, pi_ip: str, key_path: str, model_name: str, r
     return model_summary
 
 def main():
+    pi_host = os.environ.get("PI5_HOST") or "raspi678.local"
     parser = argparse.ArgumentParser(description="Raspberry Pi 5 LLM Arena Multi-Model Benchmark Suite")
-    parser.add_argument("--host", default="http://192.168.50.228:11434", help="Ollama REST API host")
-    parser.add_argument("--pi-ip", default="192.168.50.228", help="Pi 5 IP address for SSH telemetry")
+    parser.add_argument("--host", default=f"http://{pi_host}:11434", help="Ollama REST API host")
+    parser.add_argument("--pi-ip", default=pi_host, help="Pi 5 IP address for SSH telemetry")
     parser.add_argument("--key-path", default=os.path.expanduser("~/.ssh/id_rsa_pi5"), help="SSH Private Key path")
     parser.add_argument("--models", nargs="+", default=DEFAULT_MODELS, help="List of models to benchmark")
     parser.add_argument("--runs", type=int, default=2, help="Number of benchmark iterations per prompt")

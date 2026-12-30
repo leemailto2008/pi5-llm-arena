@@ -907,7 +907,7 @@
                 <span class="net-badge sta" id="netBadge">STA 聯網模式</span>
                 <div class="net-text">
                     <strong id="netModeTitle">家用 Wi-Fi 模式 (Online Gateway)</strong>
-                    <span id="netModeDetails">IP: 192.168.50.228 | Telegram & SSH 運作中</span>
+                    <span id="netModeDetails">讀取網路狀態中…</span>
                 </div>
             </div>
             <div class="network-actions">
@@ -1900,7 +1900,7 @@
                     badge.className = 'net-badge sta';
                     badge.innerText = 'STA 家用連線';
                     title.innerText = '家用 Wi-Fi 模式 (Online Gateway)';
-                    details.innerText = `區域 IP: ${data.current_ip || '192.168.50.228'} | 連線: ${data.active_connection}`;
+                    details.innerText = `區域 IP: ${data.current_ip || location.hostname} | 連線: ${data.active_connection}`;
                     btnText.innerText = '切換為方案 A 熱點 (raspi543_AI)';
                     btnIcon.innerText = '📡';
                 }
@@ -1931,7 +1931,7 @@
 
             let confirmMsg = targetMode === 'ap'
                 ? "即將切換至【獨立熱點模式 (10.20.0.1)】！\n\n🛡️【防失聯看門狗已啟動】\n• 系統配有 180 秒故障保險：若 3 分鐘內未有手機連線，樹莓派將自動回退連回家中 Wi-Fi，絕不失聯！\n\n切換後操作：\n1. 手機連線 Wi-Fi：raspi543_AI (密碼 raspi543)\n2. 瀏覽器造訪：http://10.20.0.1 (免打 :8000)\n\n確定切換嗎？"
-                : "即將切換回【家用 Wi-Fi 模式 (192.168.50.228)】！\n\n確定切換嗎？";
+                : "即將切換回【家用 Wi-Fi 模式】！\n\n確定切換嗎？";
 
             if (!confirm(confirmMsg)) return;
 

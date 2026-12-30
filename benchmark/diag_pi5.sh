@@ -49,11 +49,14 @@ echo ""
 echo "-----------------------------------------------------------------"
 echo "  [Test 3] LATENCY, JITTER & PACKET LOSS (ICMP)"
 echo "-----------------------------------------------------------------"
-echo "1. Ping Gateway (192.168.50.1) - 5 packets:"
-ping -c 5 -i 0.2 192.168.50.1 || true
+GATEWAY=$(ip route show default dev wlan0 2>/dev/null | awk '{print $3; exit}')
+echo "1. Ping Gateway (${GATEWAY:-none on wlan0, skipped}) - 5 packets:"
+[ -z "$GATEWAY" ] || ping -c 5 -i 0.2 "$GATEWAY" || true
 echo ""
-echo "2. Ping Windows Host (192.168.50.3) - 5 packets:"
-ping -c 5 -i 0.2 192.168.50.3 || true
+# PC_HOST 沒設就用 ssh 連進來的那台電腦
+PC_HOST=${PC_HOST:-${SSH_CLIENT%% *}}
+echo "2. Ping Windows Host (${PC_HOST:-not known: set PC_HOST, skipped}) - 5 packets:"
+[ -z "$PC_HOST" ] || ping -c 5 -i 0.2 "$PC_HOST" || true
 echo ""
 
 echo "-----------------------------------------------------------------"

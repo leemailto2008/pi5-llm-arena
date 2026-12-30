@@ -27,8 +27,8 @@ SSH_CMD_BASE = [
     "-o", "ServerAliveInterval=5",
     "-o", "ServerAliveCountMax=30",
     "-o", "TCPKeepAlive=yes",
-    "-i", r"C:\Users\Andrew\.ssh\id_rsa_pi5",
-    "pi@192.168.50.228"
+    "-i", os.environ.get("PI5_SSH_KEY") or os.path.expanduser("~/.ssh/id_rsa_pi5"),
+    "pi@" + (os.environ.get("PI5_HOST") or "raspi678.local")
 ]
 
 MODEL_MAPPINGS = {

@@ -12,7 +12,7 @@ import argparse
 from typing import Optional, Dict, Any
 import requests
 
-DEFAULT_PI5_HOST = "http://192.168.50.228:8000"
+DEFAULT_PI5_HOST = f"http://{os.environ.get('PI5_HOST') or 'raspi678.local'}:8000"
 
 
 # Ensure UTF-8 output on Windows consoles

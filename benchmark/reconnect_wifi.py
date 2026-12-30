@@ -1,5 +1,6 @@
 import ctypes
 from ctypes import wintypes
+import os
 import time
 
 class GUID(ctypes.Structure):
@@ -34,7 +35,7 @@ class WLAN_CONNECTION_PARAMETERS(ctypes.Structure):
         ("dwFlags", wintypes.DWORD)
     ]
 
-def connect_wifi():
+def connect_wifi(ssid):
     wlanapi = ctypes.windll.wlanapi
     handle = wintypes.HANDLE()
     negotiated = wintypes.DWORD()
@@ -56,13 +57,13 @@ def connect_wifi():
         guid = ifList.InterfaceInfo[0].InterfaceGuid
         conn_params = WLAN_CONNECTION_PARAMETERS()
         conn_params.wlanConnectionMode = 0 # wlan_connection_mode_profile
-        conn_params.strProfile = "My_2G_Guest1"
+        conn_params.strProfile = ssid
         conn_params.pDot11Ssid = None
         conn_params.pDesiredBssidList = None
         conn_params.dot11BssType = 1 # dot11_BSS_type_infrastructure
         conn_params.dwFlags = 0
 
-        print("Connecting to My_2G_Guest1...")
+        print(f"Connecting to {ssid}...")
         ret = wlanapi.WlanConnect(handle, ctypes.byref(guid), ctypes.byref(conn_params), None)
         print(f"WlanConnect result: {ret}")
 
@@ -70,4 +71,7 @@ def connect_wifi():
     return True
 
 if __name__ == "__main__":
-    connect_wifi()
+    wifi_ssid = os.environ.get("PI5_WIFI_SSID")
+    if not wifi_ssid:
+        raise SystemExit("沒設 Wi-Fi 名稱。先設好再執行，PowerShell：$env:PI5_WIFI_SSID='<Wi-Fi 名稱>'")
+    connect_wifi(wifi_ssid)

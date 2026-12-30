@@ -1,10 +1,11 @@
 # f:\12_prj_raspi5\benchmark\test_raw_socket.py
+import os
 import socket
 import time
 import subprocess
 
-PI_HOST = "192.168.50.228"
-KEY_PATH = r"C:\Users\Andrew\.ssh\id_rsa_pi5"
+PI_HOST = os.environ.get("PI5_HOST") or "raspi678.local"
+KEY_PATH = os.environ.get("PI5_SSH_KEY") or os.path.expanduser("~/.ssh/id_rsa_pi5")
 TEST_BYTES = 20 * 1024 * 1024  # 20 MB
 
 def test_download_speed():

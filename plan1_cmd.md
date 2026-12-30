@@ -1,6 +1,6 @@
 # 🛠️ Plan 1 實施全紀錄：指令集、工作流與問題排除手冊 (Commands & Troubleshooting Guide)
 
-> **專案儲存庫 (Repository):** [pi5-llm-arena](https://github.com/leemailto2008/pi5-llm-arena)  
+> **專案儲存庫 (Repository):** `https://github/<account>/pi5-llm-arena`  
 > **目標硬體 (Target Hardware):** Raspberry Pi 5 Model B (16GB RAM, BCM2712 4-Core Cortex-A76 @ 2.4GHz, Active Cooler)  
 > **作業系統 (OS):** Debian 13 (trixie) 64-bit / Linux Kernel 6.18  
 > **文件版本 (Version):** 1.0.0 (2026.09)
@@ -22,10 +22,10 @@
 
 ```bash
 # 1. 區網掃描與連線測試 (本機 PowerShell)
-Test-NetConnection -ComputerName 192.168.50.228 -Port 22
+Test-NetConnection -ComputerName <box-ip> -Port 22
 
 # 2. 透過 SSH 登入樹莓派
-ssh -i ~/.ssh/id_rsa_pi5 pi@192.168.50.228
+ssh -i ~/.ssh/id_rsa_pi5 pi@<box-ip>
 
 # 3. 檢查當前 CPU 頻率與調頻器 (Governor)
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
@@ -68,7 +68,7 @@ sudo systemctl restart ollama
 sudo systemctl status ollama
 
 # 4. 驗證推論引擎 REST API 通訊
-curl -s http://192.168.50.228:11434/api/tags
+curl -s http://<box-ip>:11434/api/tags
 ```
 
 ---
@@ -87,7 +87,7 @@ mkdir -p benchmark/reports
 mkdir -p benchmark/results
 
 # 3. 測試單一模型連線與對話 API (Smoke Test)
-curl -X POST http://192.168.50.228:11434/api/generate -d '{
+curl -X POST http://<box-ip>:11434/api/generate -d '{
   "model": "deepseek-r1:1.5b",
   "prompt": "Hello!",
   "stream": false
@@ -126,7 +126,7 @@ git push origin main
 - **問題現象 (Symptom)**：使用 `ssh pi@raspi.local` 連線時，Windows 網路堆疊偶發性卡在 IPv6 link-local 位址解析，導致連線逾時 (Connection Timeout)。
 - **原因分析 (Root Cause)**：區域網路路由器對 mDNS (`.local`) 廣播轉發不穩定，且 Windows 優先嘗試 IPv6 連線。
 - **解決方案 (Solution)**：
-  1. 透過 ARP 掃描鎖定 Pi 5 之靜態 IPv4 位址 `192.168.50.228`。
+  1. 透過 ARP 掃描鎖定 Pi 5 之靜態 IPv4 位址 `<box-ip>`。
   2. 建立專用 SSH Key (`~/.ssh/id_rsa_pi5`) 並在 SSH Config 設定固定 IP 直連，消除名稱解析開銷與逾時問題。
 
 ---
@@ -148,7 +148,7 @@ git push origin main
 ---
 
 ### 🔴 問題四：Ollama 預設限制本機 Loopback 監聽 (127.0.0.1)
-- **問題現象 (Symptom)**：外部評測工作站無法透過 `http://192.168.50.228:11434` 呼叫 Ollama API（連線被拒絕 Connection Refused）。
+- **問題現象 (Symptom)**：外部評測工作站無法透過 `http://<box-ip>:11434` 呼叫 Ollama API（連線被拒絕 Connection Refused）。
 - **原因分析 (Root Cause)**：Ollama 預設安全設定僅綁定 `127.0.0.1:11434`。
 - **解決方案 (Solution)**：
   - 在 `/etc/systemd/system/ollama.service.d/override.conf` 加入環境變數 `Environment="OLLAMA_HOST=0.0.0.0:11434"`，執行 `systemctl daemon-reload && systemctl restart ollama`，順利開放 LAN 跨機評測。

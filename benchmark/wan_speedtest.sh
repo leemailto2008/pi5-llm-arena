@@ -29,7 +29,8 @@ test_ping() {
 test_ping "168.95.1.1" "Chunghwa Telecom DNS"
 test_ping "8.8.8.8" "Google Public DNS"
 test_ping "1.1.1.1" "Cloudflare DNS"
-test_ping "192.168.50.1" "Local Wi-Fi Gateway"
+GATEWAY=$(ip route show default dev wlan0 2>/dev/null | awk '{print $3; exit}')
+if [ -n "$GATEWAY" ]; then test_ping "$GATEWAY" "Local Wi-Fi Gateway"; fi
 echo ""
 
 echo "--------------------------------------------------------------------------"

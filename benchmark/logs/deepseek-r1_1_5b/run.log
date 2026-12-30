@@ -2,4 +2,4 @@
 
 [+] Ensuring model is present in Ollama: deepseek-r1:1.5b...
 
-[!] Failed to pull deepseek-r1:1.5b: Invalid URL '192.168.50.228/api/pull': No scheme supplied. Perhaps you meant https://192.168.50.228/api/pull?
+[!] Failed to pull deepseek-r1:1.5b: Invalid URL '<box-ip>/api/pull': No scheme supplied. Perhaps you meant https://<box-ip>/api/pull?
